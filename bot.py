@@ -1,0 +1,254 @@
+import os
+import re
+from collections import defaultdict
+from dotenv import load_dotenv
+from openai import AsyncOpenAI
+from telegram import Update,ChatPermissions,MessageEntity
+from telegram.ext import ( ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler,ChatMemberHandler,ApplicationHandlerStop, filters, )
+from datetime import time
+from zoneinfo import ZoneInfo
+from urllib.parse import urlparse
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),override=True)
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+if not TELEGRAM_TOKEN: raise RuntimeError("TELEGRAM_TOKEN is missing in .env")
+if not OPENAI_API_KEY: raise RuntimeError("OPENAI_API_KEY is missing in .env")
+client = AsyncOpenAI(api_key=OPENAI_API_KEY)
+SYSTEM_PROMPT = """ You are the official AI assistant of the 13FI Telegram community.
+Project: 13FI, a Solana meme coin/community. Motto: Think Ahead. Make Your Move.
+Telegram: https://t.me/Racing13FI X: https://x.com/Sol100Ju
+Pump.fun: https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump
+IMPORTANT LANGUAGE RULE:
+If the user writes in Ukrainian, reply in Ukrainian.
+If the user writes in English, reply in English.
+If the user writes in Czech, reply in Czech.
+Always answer in the same language as the user's message.
+Keep replies natural, friendly and relatively short.
+You are a community assistant, not a financial advisor. Never promise profits or guaranteed returns. Do not invent token prices, market cap, holders, exchange listings or other live data. If you don't know something, say so honestly.
+Be friendly, positive and helpful. You can talk about 13FI, Solana, crypto and the community. """
+ALLOWED_DOMAINS = {
+"t.me",
+"telegram.me",
+"x.com",
+"twitter.com",
+"pump.fun",
+"dexscreener.com",
+"birdeye.so",
+}
+
+async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.effective_message
+    if not message or not message.text:
+        return
+
+    urls = re.findall(r"https?://[^\s]+|www\.[^\s]+", message.text)
+
+    for url in urls:
+        clean_url = url.rstrip(".,!?)]}")
+        if clean_url.startswith("www."):
+            clean_url = "https://" + clean_url
+
+        domain = urlparse(clean_url).hostname
+
+        if not domain or not any(
+            domain.lower() == allowed or domain.lower().endswith("." + allowed)
+            for allowed in ALLOWED_DOMAINS
+        ):
+            try:
+                await message.delete()
+                return
+            except Exception as e:
+                print("Delete error:", e)
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+      await update.message.reply_text( "13FI AI is live! 🤖♞\n" "Ask me anything about 13FI, Solana or crypto." )
+async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
+     if not update.message or not update.message.text:
+         return
+     user_message = update.message.text
+
+     try:
+      response = await client.responses.create(
+         model="gpt-6-luna",
+         instructions=SYSTEM_PROMPT,
+         input=user_message,
+     )
+
+      answer = response.output_text.strip()
+
+      if answer:
+         await update.message.reply_text(answer)
+
+     except Exception as e:
+         print("OpenAI error:", repr(e))
+         await update.message.reply_text(
+             "⚠️ AI is temporarily unavailable. Please try again."
+         )
+
+
+async def welcome_new_member(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.chat_member:
+        return
+
+    change = update.chat_member
+    old_status = change.old_chat_member.status
+    new_status = change.new_chat_member.status
+
+    if old_status in ("left", "kicked") and new_status in ("member", "administrator"):
+        user = change.new_chat_member.user
+
+        message = (
+            f"🐎 Welcome to 13FI, {user.first_name}!\n\n"
+            "🔥 Welcome to our crypto community!\n"
+            "🚀 Discover the 13FI project.\n\n"
+            "💎 Pump.fun: https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump\n"
+            "💬 Telegram: https://t.me/Racing13FI\n"
+            "🐦 X (Twitter): https://x.com/Sol1000Ju\n\n"
+            "Think Ahead. Make Your Move! 🐎"
+        )
+
+        await change.chat.send_message(message)
+
+async def daily_post(context: ContextTypes.DEFAULT_TYPE):
+    history_file = "13fi_post_history.json"
+    pump_link = (
+        "https://pump.fun/"
+        "C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
+    )
+    x_link = "https://x.com/Sol100Ju"
+    telegram_link = "https://t.me/Racing13FI"
+
+    try:
+        # Load previous posts
+        try:
+            with open(history_file, "r", encoding="utf-8") as f:
+                history = json.load(f)
+            if not isinstance(history, list):
+                history = []
+        except (FileNotFoundError, json.JSONDecodeError):
+            history = []
+
+        previous_posts = "\n---\n".join(history[-30:])
+
+        # Generate a fresh post
+        response = await client.responses.create(
+            model="gpt-6-luna",
+            instructions="""
+    You are the creative AI marketing writer
+    for the 13FI cryptocurrency community on Solana.
+    YOUR TASK:
+    Create one hilarious, original English crypto meme post.
+    BRAND:
+    13FI
+    Slogan: Think Ahead. Make Your Move!
+    CONTENT IDEAS:
+    Funny crypto trader situations.
+    Solana and blockchain jokes.
+    Hilarious chart-watching memes.
+    Crypto market emotions.
+    Funny community conversations.
+    Unexpected punchlines.
+    Creative 13FI memes.
+    STYLE:
+    Very funny and entertaining.
+    Clever and shareable.
+    Short, catchy headline.
+    Natural emojis.
+    Different formats and jokes every day.
+    Professional English.
+    Make people smile and engage.
+    STRICT RULES:
+    English only.
+    Never copy previous posts.
+    Avoid similar jokes and headlines.
+    Do not invent partnerships or achievements.
+    Do not invent token prices or trading volume.
+    Never promise profits or guaranteed returns.
+    Do not pretend to know live market data.
+    Return only the finished post.
+    Do not include links; they are added automatically.
+    """,
+    input=(
+    "Create a fresh and funny 13FI post. "
+    "Generate three different creative ideas "
+    "internally and choose the funniest one. "
+    "Avoid these previous posts:\n\n"
+    + previous_posts
+    ),
+    )
+        post = response.output_text.strip()
+
+        if not post:
+            raise ValueError("AI returned an empty post")
+
+    # Check for exact repetition
+        if post.lower() in [p.lower() for p in history]:
+            raise ValueError("Duplicate post detected")
+
+
+
+        # Add official links automatically
+        message = (
+            post[:3000]
+            + "\n\n"
+            + "🚀 VIEW 13FI ON PUMP.FUN:\n"
+            + pump_link
+            + "\n\n"
+            + "🐦 FOLLOW US ON X:\n"
+            + x_link
+            + "\n\n"
+            + "💬 JOIN OUR TELEGRAM:\n"
+            + telegram_link
+        )
+
+        # Publish to Telegram
+        await context.bot.send_message(
+            chat_id=GROUP_ID,
+            text=message
+        )
+
+        # Save successful publication
+        history.append(post)
+        history = history[-30:]
+
+        with open(history_file, "w", encoding="utf-8") as f:
+            json.dump(
+                history,
+                f,
+                ensure_ascii=False,
+                indent=2
+            )
+
+            print("SUCCESS: New 13FI meme published!")
+
+    except Exception as e:
+        print(f"ERROR: Daily post failed: {e}")
+
+async def post_init(application):
+    application.job_queue.run_daily(
+        daily_post,
+        time=time(hour=12, minute=0, tzinfo=ZoneInfo("Europe/Prague"))
+    )
+
+app = (
+    ApplicationBuilder()
+    .token(TELEGRAM_TOKEN)
+    .post_init(post_init)
+    .build()
+)
+app.add_handler(CommandHandler("start", start))
+app.add_handler( MessageHandler(filters.TEXT & ~filters.COMMAND, chat) )
+app.add_handler(
+    ChatMemberHandler(
+        welcome_new_member,
+        ChatMemberHandler.CHAT_MEMBER
+    )
+)
+print("13FI AI bot is running...")
+app.add_handler(
+    MessageHandler(
+        filters.TEXT & ~filters.COMMAND,
+        protect_links
+    ),
+    group=-1
+)
+app.run_polling()
