@@ -57,7 +57,7 @@ async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     for entity in (message.entities or []) + (message.caption_entities or []):
         if entity.type == MessageEntity.TEXT_LINK and entity.url:
-        urls.append(entity.url)
+            urls.append(entity.url)
 
     for url in urls:
         clean_url = url.rstrip(".,!?)]}")
