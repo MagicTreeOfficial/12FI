@@ -8,6 +8,10 @@ from telegram.ext import ( ApplicationBuilder, CommandHandler, ContextTypes, Mes
 from datetime import time
 from zoneinfo import ZoneInfo
 from urllib.parse import urlparse
+import asyncio
+import urllib.request
+import xml.etree.ElementTree as ET
+from html import unescape
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),override=True)
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
