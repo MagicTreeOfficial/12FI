@@ -91,7 +91,24 @@ async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await message.delete()
         except Exception as e:
             print("Delete error:", e)
-
+async def check_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.effective_message
+    
+    if not message or not message.photo:
+        return
+    
+    try:
+        await context.bot.send_photo(
+            chat_id=REVIEW_GROUP_ID,
+            photo=message.photo[-1].file_id,
+            caption=(
+                "🔍 PHOTO FOR REVIEW\n"
+                f"From: {message.from_user.full_name}\n"
+                f"User ID: {message.from_user.id}"
+            )
+        )
+    except Exception as e:
+        print("Photo review error:", e)
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text( "13FI AI is live! 🤖♞\n" "Ask me anything about 13FI, Solana or crypto." )
 async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -287,5 +304,9 @@ app.add_handler(
         protect_links
     ),
     group=-1
+)
+app.add_handler(
+    MessageHandler(filters.PHOTO, check_photo),
+    group=0
 )
 app.run_polling()
