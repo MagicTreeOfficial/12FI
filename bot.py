@@ -62,20 +62,20 @@ async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for url in urls:
         clean_url = url.rstrip(".,!?)]}")
         if clean_url.startswith("www."):
-        clean_url = "https://" + clean_url
+            clean_url = "https://" + clean_url
 
-    domain = urlparse(clean_url).hostname
+        domain = urlparse(clean_url).hostname
 
-    if not domain or not any(
-        domain.lower() == allowed or
-        domain.lower().endswith("." + allowed)
-        for allowed in ALLOWED_DOMAINS
-    ):
-        try:
-            await message.delete()
-        except Exception as e:
-            print("Delete error:", e)
-        return
+        if not domain or not any(
+            domain.lower() == allowed or
+            domain.lower().endswith("." + allowed)
+            for allowed in ALLOWED_DOMAINS
+        ):
+            try:
+                await message.delete()
+            except Exception as e:
+                print("Delete error:", e)
+            return
 
 # Detect promotional messages with usernames
 mentions = re.findall(r'(?<!\w)@([A-Za-z0-9_]{5,32})', content)
