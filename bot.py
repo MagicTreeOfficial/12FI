@@ -14,6 +14,9 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 if not TELEGRAM_TOKEN: raise RuntimeError("TELEGRAM_TOKEN is missing in .env")
 if not OPENAI_API_KEY: raise RuntimeError("OPENAI_API_KEY is missing in .env")
 client = AsyncOpenAI(api_key=OPENAI_API_KEY)
+PUMP_LINK = "https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
+TELEGRAM_LINK = "https://t.me/Racing13FI"
+X_LINK = "https://x.com/Sol1000Ju"
 SYSTEM_PROMPT = """ You are the official AI assistant of the 13FI Telegram community.
 Project: 13FI, a Solana meme coin/community. Motto: Think Ahead. Make Your Move.
 Telegram: https://t.me/Racing13FI X: https://x.com/Sol100Ju
@@ -104,7 +107,7 @@ async def welcome_new_member(update: Update, context: ContextTypes.DEFAULT_TYPE)
             f"🐎 Welcome to 13FI, {user.first_name}!\n\n"
             "🔥 Welcome to our crypto community!\n"
             "🚀 Discover the 13FI project.\n\n"
-            "💎 <a href='https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump'>13FI — BUY ON PUMP.FUN</a>\n"
+            f'💎 <a href="{PUMP_LINK}">13FI — BUY ON PUMP.FUN</a>\n'
             "💬 Telegram: https://t.me/Racing13FI\n"
             "🐦 X (Twitter): https://x.com/Sol1000Ju\n\n"
             "Think Ahead. Make Your Move! 🐎"
@@ -114,10 +117,10 @@ async def welcome_new_member(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 async def daily_post(context: ContextTypes.DEFAULT_TYPE):
     history_file = "13fi_post_history.json"
-    pump_link = (
-     "https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
+    pump_link = PUMP_LINK
+
     
-    )
+    
     x_link = "https://x.com/Sol100Ju"
     telegram_link = "https://t.me/Racing13FI"
 
