@@ -17,6 +17,7 @@ client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 PUMP_LINK = "https://pump.fun/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
 TELEGRAM_LINK = "https://t.me/Racing13FI"
 X_LINK = "https://x.com/Sol1000Ju"
+REVIEW_GROUP_ID = -1005718236656
 SYSTEM_PROMPT = """ You are the official AI assistant of the 13FI Telegram community.
 Project: 13FI, a Solana meme coin/community. Motto: Think Ahead. Make Your Move.
 Telegram: https://t.me/Racing13FI X: https://x.com/Sol100Ju
