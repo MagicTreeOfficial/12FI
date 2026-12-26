@@ -104,7 +104,7 @@ async def welcome_new_member(update: Update, context: ContextTypes.DEFAULT_TYPE)
             f"🐎 Welcome to 13FI, {user.first_name}!\n\n"
             "🔥 Welcome to our crypto community!\n"
             "🚀 Discover the 13FI project.\n\n"
-            "💎 Pump.fun: https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump
+            "💎 pump_link = "https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
             "💬 Telegram: https://t.me/Racing13FI\n"
             "🐦 X (Twitter): https://x.com/Sol1000Ju\n\n"
             "Think Ahead. Make Your Move! 🐎"
@@ -115,8 +115,8 @@ async def welcome_new_member(update: Update, context: ContextTypes.DEFAULT_TYPE)
 async def daily_post(context: ContextTypes.DEFAULT_TYPE):
     history_file = "13fi_post_history.json"
     pump_link = (
-        "https://pump.fun/"
-        C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
+     "https://pump.fun/coin/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
+    
     )
     x_link = "https://x.com/Sol100Ju"
     telegram_link = "https://t.me/Racing13FI"
