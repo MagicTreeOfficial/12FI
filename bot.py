@@ -46,11 +46,11 @@ async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message = update.effective_message
 
     if not message:
-    return
+        return
 
     content = message.text or message.caption or ""
     if not content:
-    return
+        return
 
     # Check visible and hidden links
     urls = re.findall(r'(?i)(?:https?://|www\.)[^\s]+', content)
