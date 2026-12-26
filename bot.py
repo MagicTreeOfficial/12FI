@@ -44,28 +44,27 @@ ALLOWED_DOMAINS = {
 }
 async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message = update.effective_message
-
     if not message:
-        return
-
+    return
+    
     content = message.text or message.caption or ""
     if not content:
         return
-
+    
     # Check visible and hidden links
     urls = re.findall(r'(?i)(?:https?://|www\.)[^\s]+', content)
-
+    
     for entity in (message.entities or []) + (message.caption_entities or []):
         if entity.type == MessageEntity.TEXT_LINK and entity.url:
             urls.append(entity.url)
-
+    
     for url in urls:
         clean_url = url.rstrip(".,!?)]}")
         if clean_url.startswith("www."):
             clean_url = "https://" + clean_url
-
+    
         domain = urlparse(clean_url).hostname
-
+    
         if not domain or not any(
             domain.lower() == allowed or
             domain.lower().endswith("." + allowed)
@@ -76,21 +75,21 @@ async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
             except Exception as e:
                 print("Delete error:", e)
             return
-
-# Detect promotional messages with usernames
-mentions = re.findall(r'(?<!\w)@([A-Za-z0-9_]{5,32})', content)
-
-promo_words = [
-    "promotion", "investors", "volume", "market cap",
-    "collab", "dm me", "low cap", "exposure",
-    "gems", "trading volume"
-]
-
-if mentions and any(word in content.lower() for word in promo_words):
-    try:
-         await message.delete()
-    except Exception as e:
-         print("Delete error:", e)
+    
+    # Detect promotional messages with usernames
+    mentions = re.findall(r'(?<!\w)@([A-Za-z0-9_]{5,32})', content)
+    
+    promo_words = [
+        "promotion", "investors", "volume", "market cap",
+        "collab", "dm me", "low cap", "exposure",
+        "gems", "trading volume"
+    ]
+    
+    if mentions and any(word in content.lower() for word in promo_words):
+        try:
+            await message.delete()
+        except Exception as e:
+            print("Delete error:", e)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text( "13FI AI is live! 🤖♞\n" "Ask me anything about 13FI, Solana or crypto." )
