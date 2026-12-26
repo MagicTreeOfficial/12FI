@@ -93,7 +93,7 @@ if mentions and any(word in content.lower() for word in promo_words):
         print("Delete error:", e)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-      await update.message.reply_text( "13FI AI is live! 🤖♞\n" "Ask me anything about 13FI, Solana or crypto." )
+    await update.message.reply_text( "13FI AI is live! 🤖♞\n" "Ask me anything about 13FI, Solana or crypto." )
 async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
      if not update.message or not update.message.text:
          return
