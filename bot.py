@@ -45,7 +45,7 @@ ALLOWED_DOMAINS = {
 async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message = update.effective_message
     if not message:
-    return
+        return
     
     content = message.text or message.caption or ""
     if not content:
