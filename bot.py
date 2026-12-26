@@ -88,9 +88,9 @@ promo_words = [
 
 if mentions and any(word in content.lower() for word in promo_words):
     try:
-        await message.delete()
+         await message.delete()
     except Exception as e:
-        print("Delete error:", e)
+         print("Delete error:", e)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text( "13FI AI is live! 🤖♞\n" "Ask me anything about 13FI, Solana or crypto." )
