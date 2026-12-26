@@ -42,7 +42,7 @@ ALLOWED_DOMAINS = {
 "dexscreener.com",
 "birdeye.so",
 }
- async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def protect_links(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message = update.effective_message
 
     if not message:
