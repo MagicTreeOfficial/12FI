@@ -260,7 +260,10 @@ async def post_init(application):
         daily_post,
         time=time(hour=12, minute=0, tzinfo=ZoneInfo("Europe/Prague"))
     )
-
+async def get_group_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        f"Group ID: {update.effective_chat.id}"
+    )
 app = (
     ApplicationBuilder()
     .token(TELEGRAM_TOKEN)
@@ -268,6 +271,7 @@ app = (
     .build()
 )
 app.add_handler(CommandHandler("start", start))
+app.add_handler(CommandHandler("id", get_group_id))
 app.add_handler( MessageHandler(filters.TEXT & ~filters.COMMAND, chat) )
 app.add_handler(
     ChatMemberHandler(
