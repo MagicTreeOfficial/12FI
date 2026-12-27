@@ -291,15 +291,15 @@ async def news_post(context: ContextTypes.DEFAULT_TYPE):
             with urllib.request.urlopen(request, timeout=20) as response:
                 return ET.fromstring(response.read())
         
-         root = await asyncio.to_thread(fetch_news)
-         items = root.findall("./channel/item")[:5]
+        root = await asyncio.to_thread(fetch_news)
+        items = root.findall("./channel/item")[:5]
         
-         if not items:
-             print("No crypto news found")
-             return
+        if not items:
+            print("No crypto news found")
+            return
         
-         for item in items:
-             title = item.findtext("title", default="").strip()
+        for item in items:
+            title = item.findtext("title", default="").strip()
              link = item.findtext("link", default="").strip()
              description = item.findtext("description", default="")
              image_url = ""
