@@ -129,10 +129,10 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("🐎 BUY 13FI 🚀", url=PUMP_LINK)]
         ])
 
-        await update.message.reply_text(
-            "🐎 13FI — Think Ahead. Make Your Move!\n\nOfficial token link:",
-            reply_markup=keyboard
-        )
+         await update.message.reply_text(
+             "🐎 13FI — Think Ahead. Make Your Move!\n\nOfficial token link:",
+             reply_markup=keyboard
+         )
          return
      try:
       response = await client.responses.create(
