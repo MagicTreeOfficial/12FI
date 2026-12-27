@@ -364,10 +364,7 @@ async def post_init(application):
         daily_post,
         time=time(hour=12, minute=0, tzinfo=ZoneInfo("Europe/Prague"))
     )
-    application.job_queue.run_daily(
-    news_post,
-    time=time(hour=13, minute=20, tzinfo=ZoneInfo("Europe/Prague"))
-)   
+  
 async def get_group_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         f"Group ID: {update.effective_chat.id}"
