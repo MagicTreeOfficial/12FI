@@ -3,7 +3,7 @@ import re
 from collections import defaultdict
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
-from telegram import Update,ChatPermissions,MessageEntity
+from telegram import Update, ChatPermissions, MessageEntity, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ( ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler,ChatMemberHandler,ApplicationHandlerStop, filters, )
 from datetime import time
 from zoneinfo import ZoneInfo
@@ -125,7 +125,14 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
          return
      user_message = update.message.text
      if any(word in user_message.lower() for word in ["адрес", "address", "contract", "контракт"]):
-         await update.message.reply_text(PUMP_LINK)
+         keyboard = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🐎 BUY 13FI 🚀", url=PUMP_LINK)]
+        ])
+
+        await update.message.reply_text(
+            "🐎 13FI — Think Ahead. Make Your Move!\n\nOfficial token link:",
+            reply_markup=keyboard
+        )
          return
      try:
       response = await client.responses.create(
