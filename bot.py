@@ -290,70 +290,71 @@ async def news_post(context: ContextTypes.DEFAULT_TYPE):
             )
             with urllib.request.urlopen(request, timeout=20) as response:
                 return ET.fromstring(response.read())
-        
+
         root = await asyncio.to_thread(fetch_news)
         items = root.findall("./channel/item")[:5]
-        
+    
         if not items:
             print("No crypto news found")
             return
-        
+    
         for item in items:
             title = item.findtext("title", default="").strip()
-             link = item.findtext("link", default="").strip()
-             description = item.findtext("description", default="")
-             image_url = ""
-        
-                # Look for RSS image attachments
-                for element in item.iter():
-                    tag = element.tag.split("}")[-1].lower()
-        
-                    if tag in ("content", "thumbnail", "enclosure"):
-                        candidate = element.attrib.get("url", "")
-                        if candidate.startswith("https://"):
-                            image_url = candidate
-                            break
-        
-                # Look for an image in the description
-                if not image_url:
-                    match = re.search(
-                        r'<img[^>]+src=["\']([^"\']+)',
-                        unescape(description),
-                        re.IGNORECASE
-                    )
-                    if match:
-                        image_url = match.group(1)
-        
-                if not title or not link:
-                    continue
-        
-                caption = (
-                    f"📰 CRYPTO NEWS — 13FI\n\n"
-                    f"{unescape(title)}\n\n"
-                    f"🔗 Source: {link}"
+            link = item.findtext("link", default="").strip()
+            description = item.findtext("description", default="")
+            image_url = ""
+    
+            # Look for RSS image attachments
+            for element in item.iter():
+                tag = element.tag.split("}")[-1].lower()
+    
+                if tag in ("content", "thumbnail", "enclosure"):
+                    candidate = element.attrib.get("url", "")
+                    if candidate.startswith("https://"):
+                        image_url = candidate
+                        break
+    
+            # Look for an image in the description
+            if not image_url:
+                match = re.search(
+                    r'<img[^>]+src=["\']([^"\']+)',
+                    unescape(description),
+                    re.IGNORECASE
                 )
-        
-                try:
-                    if image_url:
-                        await context.bot.send_photo(
-                            chat_id=GROUP_ID,
-                            photo=image_url,
-                            caption=caption[:1024]
-                        )
-                    else:
-                        await context.bot.send_message(
-                            chat_id=GROUP_ID,
-                            text=caption[:4000]
-                        )
-                except Exception as photo_error:
-                    print(f"Photo unavailable: {photo_error}")
+                if match:
+                    image_url = match.group(1)
+    
+            if not title or not link:
+                continue
+    
+            caption = (
+                f"📰 CRYPTO NEWS — 13FI\n\n"
+                f"{unescape(title)}\n\n"
+                f"🔗 Source: {link}"
+            )
+    
+            try:
+                if image_url:
+                    await context.bot.send_photo(
+                        chat_id=GROUP_ID,
+                        photo=image_url,
+                        caption=caption[:1024]
+                    )
+                else:
                     await context.bot.send_message(
                         chat_id=GROUP_ID,
                         text=caption[:4000]
                     )
-        
-        except Exception as e:
-            print(f"News error: {e}")
+            except Exception as photo_error:
+                print(f"Photo unavailable: {photo_error}")
+                await context.bot.send_message(
+                    chat_id=GROUP_ID,
+                    text=caption[:4000]
+                )
+    
+    except Exception as e:
+        print(f"News error: {e}")
+
 
 async def post_init(application):
     application.job_queue.run_daily(
