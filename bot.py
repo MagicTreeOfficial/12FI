@@ -124,18 +124,11 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
          return
      user_message = update.message.text
      if any(word in user_message.lower() for word in ["адрес", "address", "contract", "контракт"]):
-         keyboard = InlineKeyboardMarkup([
-             [InlineKeyboardButton("🐎 BUY 13FI 🚀", url=PUMP_LINK)],
-             [InlineKeyboardButton("𝕏 Follow 13FI", url=X_LINK)],
-             [InlineKeyboardButton("💬 Telegram", url=TELEGRAM_LINK)]
-         ])
-
-         await update.message.reply_text(
-             "🐎 13FI — Think Ahead. Make Your Move!\n\n"
-             "Choose your link below:",
-             reply_markup=keyboard
-         )
-         return
+        await update.message.reply_text(
+            "13FI Pump.fun:\n"
+            "https://pump.fun/C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump"
+        )
+        return
        
      try:
       response = await client.responses.create(
