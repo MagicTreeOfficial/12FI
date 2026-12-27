@@ -102,18 +102,22 @@ async def check_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not message or not message.photo:
         return
     
-    try:
-        await context.bot.send_photo(
-            chat_id=REVIEW_GROUP_ID,
-            photo=message.photo[-1].file_id,
-            caption=(
-                "🔍 PHOTO FOR REVIEW\n"
-                f"From: {message.from_user.full_name}\n"
-                f"User ID: {message.from_user.id}"
-            )
-        )
-    except Exception as e:
-        print("Photo review error:", e)
+    caption = (message.caption or "").lower()
+    
+    promo_words = [
+        "buy now", "investors", "promotion",
+        "market cap", "presale", "airdrop",
+        "dm me", "collab", "pump.fun",
+        "dexscreener", "http://", "https://",
+        "t.me/", "www."
+    ]
+    
+    if any(word in caption for word in promo_words):
+        try:
+            await message.delete()
+            print("Advertising photo deleted")
+        except Exception as e:
+            print("Photo delete error:", e)
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text( "13FI AI is live! 🤖♞\n" "Ask me anything about 13FI, Solana or crypto." )
 async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
