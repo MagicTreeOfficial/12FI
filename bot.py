@@ -122,7 +122,10 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
      user_message = update.message.text
      if any(word in user_message.lower() for word in ["адрес", "address", "contract", "контракт"]):
          await update.message.reply_text(
-             f"🟢 Купити 13FI на Pump.fun:\n{PUMP_LINK}"
+             f"Адрес 13FI:\n"
+             f"`C513thmurABUVwFrV4p8Z329NmdYUx8QRuZZbQyWpump`\n\n"
+             f"Pump.fun:\n{PUMP_LINK}",
+             parse_mode="Markdown"
          )
          return
      try:
