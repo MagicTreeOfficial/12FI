@@ -121,10 +121,10 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
          return
      user_message = update.message.text
      if any(word in user_message.lower() for word in ["адрес", "address", "contract", "контракт"]):
-    await update.message.reply_text(
-        f"🟢 Купити 13FI на Pump.fun:\n{PUMP_LINK}"
-    )
-    return
+         await update.message.reply_text(
+             f"🟢 Купити 13FI на Pump.fun:\n{PUMP_LINK}"
+         )
+         return
      try:
       response = await client.responses.create(
          model="gpt-6-luna",
